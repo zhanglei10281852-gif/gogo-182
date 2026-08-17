@@ -110,6 +110,27 @@ func NewChange(stage int, places []int) (Change, error) {
 		return Change{}, fmt.Errorf("%s makes a place in all %d bells, so nothing moves and it is not a change",
 			c, stage)
 	}
+	// The bells not making places swap with each other, so each run of them has to
+	// be of even length. An odd run leaves one bell with nobody to swap with.
+	made := make([]bool, stage+2)
+	for _, at := range sorted {
+		made[at] = true
+	}
+	run, from := 0, 1
+	for at := 1; at <= stage+1; at++ {
+		if at <= stage && !made[at] {
+			if run == 0 {
+				from = at
+			}
+			run++
+			continue
+		}
+		if run%2 == 1 {
+			return Change{}, fmt.Errorf("%s leaves %d bells between places %s and %s, and they cannot pair off; a change needs an even number of bells between its places",
+				c, run, boundary(from-1), boundary(at))
+		}
+		run = 0
+	}
 	return c, nil
 }
 
